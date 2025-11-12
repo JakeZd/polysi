@@ -154,7 +154,7 @@ export default function MarketDetailsPage() {
                   <div>
                     <p className="text-slate-400 text-sm mb-1">Confidence</p>
                     <p className="text-2xl font-bold text-cyan-400">
-                      {aiPrediction.confidence.toFixed(1)}%
+                      {(aiPrediction.confidence * 100).toFixed(1)}%
                     </p>
                   </div>
                 </div>

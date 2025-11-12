@@ -57,7 +57,7 @@ export function MarketCard({ market }: MarketCardProps) {
               <div className="flex items-center justify-between text-sm">
                 <span className="text-slate-400">Confidence</span>
                 <span className="font-bold text-cyan-400">
-                  {aiPrediction.confidence.toFixed(1)}%
+                  {(aiPrediction.confidence * 100).toFixed(1)}%
                 </span>
               </div>
               {aiPrediction.pnl !== undefined && (

@@ -84,7 +84,7 @@ export function ResolvedMarketCard({ result }: ResolvedMarketCardProps) {
             <div>
               <span className="text-slate-400">Confidence:</span>
               <span className="ml-1 font-bold text-cyan-400">
-                {result.confidence.toFixed(1)}%
+                {(result.confidence * 100).toFixed(1)}%
               </span>
             </div>
             <div>
