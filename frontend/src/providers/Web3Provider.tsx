@@ -9,7 +9,7 @@ import { createWeb3Modal, defaultConfig } from '@web3modal/ethers/react';
 import { ReactNode } from 'react';
 
 // 1. Get projectId from https://cloud.walletconnect.com
-const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || 'YOUR_PROJECT_ID';
+const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
 
 // 2. Set chains - Ethereum Mainnet and Polygon
 const mainnet = {
@@ -46,18 +46,29 @@ const ethersConfig = defaultConfig({
   defaultChainId: 1,
 });
 
-// 5. Create a Web3Modal instance
-createWeb3Modal({
-  ethersConfig,
-  chains: [mainnet, polygon],
-  projectId,
-  enableAnalytics: false, // Optional - defaults to your Cloud configuration
-  themeMode: 'dark',
-  themeVariables: {
-    '--w3m-accent': '#6366f1', // Indigo color matching your UI
-    '--w3m-border-radius-master': '4px',
+// 5. Create a Web3Modal instance only if projectId is valid
+// This prevents initialization errors when environment variables are not set
+if (projectId && projectId !== 'placeholder_get_real_id_from_walletconnect') {
+  try {
+    createWeb3Modal({
+      ethersConfig,
+      chains: [mainnet, polygon],
+      projectId,
+      enableAnalytics: false,
+      themeMode: 'dark',
+      themeVariables: {
+        '--w3m-accent': '#6366f1',
+        '--w3m-border-radius-master': '4px',
+      }
+    });
+  } catch (error) {
+    console.warn('Web3Modal initialization failed:', error);
+    console.warn('Wallet connection will not be available. Please set NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID in .env.local');
   }
-});
+} else {
+  console.warn('WalletConnect Project ID not configured. Get yours at https://cloud.walletconnect.com');
+  console.warn('Wallet connection features will be limited.');
+}
 
 export function Web3Provider({ children }: { children: ReactNode }) {
   return children;

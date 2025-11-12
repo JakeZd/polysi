@@ -7,17 +7,38 @@
 
 import { useWeb3Modal, useWeb3ModalAccount, useWeb3ModalProvider } from '@web3modal/ethers/react';
 import { BrowserProvider } from 'ethers';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { authApi } from '@/api';
 import { useAuthStore } from '@/store/authStore.base';
 
 export function useWeb3Wallet() {
-  const { open } = useWeb3Modal();
-  const { address, isConnected } = useWeb3ModalAccount();
-  const { walletProvider } = useWeb3ModalProvider();
+  const [web3ModalAvailable, setWeb3ModalAvailable] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const login = useAuthStore((state) => state.login);
+
+  // Try to use Web3Modal hooks, but handle if they're not available
+  let open: any = null;
+  let address: string | undefined = undefined;
+  let isConnected = false;
+  let walletProvider: any = null;
+
+  try {
+    const modal = useWeb3Modal();
+    const account = useWeb3ModalAccount();
+    const provider = useWeb3ModalProvider();
+
+    open = modal.open;
+    address = account.address;
+    isConnected = account.isConnected;
+    walletProvider = provider.walletProvider;
+  } catch (error) {
+    // Web3Modal not initialized - this is okay, we'll handle it gracefully
+    if (web3ModalAvailable) {
+      console.warn('Web3Modal hooks not available:', error);
+      setWeb3ModalAvailable(false);
+    }
+  }
 
   /**
    * Connect wallet and authenticate with backend
@@ -25,6 +46,11 @@ export function useWeb3Wallet() {
   const connectAndAuth = async () => {
     try {
       setIsAuthenticating(true);
+
+      // Check if Web3Modal is available
+      if (!web3ModalAvailable || !open) {
+        throw new Error('Wallet connection not available. Please configure NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID in .env.local');
+      }
 
       // Step 1: Open Web3Modal to connect wallet if not connected
       if (!isConnected) {
@@ -104,6 +130,10 @@ export function useWeb3Wallet() {
    */
   const openWalletModal = async () => {
     try {
+      if (!web3ModalAvailable || !open) {
+        toast.error('Wallet connection not available. Please configure WalletConnect Project ID.');
+        return;
+      }
       await open();
     } catch (error) {
       console.error('Failed to open wallet modal:', error);
@@ -172,6 +202,7 @@ export function useWeb3Wallet() {
     address,
     isConnected,
     isAuthenticating,
+    web3ModalAvailable,
 
     // Actions
     connectAndAuth,
